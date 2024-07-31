@@ -17,11 +17,12 @@ TARGET_NO_BOOTLOADER := true
 TARGET_USES_UEFI := true
 TARGET_NO_KERNEL := false
 
+TARGET_SCREEN_DENSITY := 160
 BUILD_BROKEN_DUP_RULES := true
+BOARD_RAMDISK_USE_LZ4 := true
 
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 
-TARGET_SCREEN_DENSITY := 160
 
 -include $(QCPATH)/common/gen5_gvm_gy/BoardConfigVendor.mk
 
@@ -33,17 +34,17 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := device/qcom/common/automotive
 USE_OPENGL_RENDERER := true
 BOARD_USE_LEGACY_UI := true
 # Set Header version for bootimage
-BOARD_BOOT_HEADER_VERSION := 2
+BOARD_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
 
-#ifeq ($(TARGET_NO_RECOVERY), true)
-#BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
-#BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
-#endif
+ifeq ($(TARGET_NO_RECOVERY), true)
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
+endif
 
 # Specify init boot header version
-#BOARD_INIT_BOOT_HEADER_VERSION := 4
-#BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
+BOARD_INIT_BOOT_HEADER_VERSION := 4
+BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 
 ### Dynamic partition Handling
 ifneq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
@@ -62,6 +63,17 @@ else
   # System_ext support
   TARGET_COPY_OUT_SYSTEM_EXT := system_ext
   BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+
+ ifeq ($(TARGET_SINGLE_TREE), true)
+    BOARD_USES_PRODUCTIMAGE := true
+    TARGET_COPY_OUT_PRODUCT := product
+    BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+ endif
+ ifeq ($(TARGET_BOARD_DERIVATIVE_SUFFIX), _microdroid)
+    BOARD_USES_PRODUCTIMAGE := true
+    TARGET_COPY_OUT_PRODUCT := product
+    BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+ endif
 
   # System DLKM dynamic Partition support
   BOARD_USES_SYSTEM_DLKMIMAGE := true
@@ -84,7 +96,13 @@ else
   endif
   BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
   BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 6438256640 #(6GB - 4MB)
-  BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor vendor_dlkm system_dlkm
+  ifeq ($(TARGET_SINGLE_TREE), true)
+    BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor vendor_dlkm system_dlkm system system_ext product
+  else ifeq ($(TARGET_BOARD_DERIVATIVE_SUFFIX), _microdroid)
+    BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor vendor_dlkm system_dlkm system system_ext product
+  else
+    BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor vendor_dlkm system_dlkm
+  endif
   BOARD_EXT4_SHARE_DUP_BLOCKS := true
 endif
 
@@ -102,7 +120,13 @@ endif
 AB_OTA_UPDATER := true
 ifeq ($(ENABLE_AB), true)
  # Full A/B partition update set
-  AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm
+    ifeq ($(TARGET_SINGLE_TREE), true)
+      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm system system_ext product boot init_boot vendor_boot
+    else ifeq ($(TARGET_BOARD_DERIVATIVE_SUFFIX), _microdroid)
+      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm system system_ext product boot init_boot vendor_boot
+    else
+      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm boot init_boot vendor_boot
+    endif
 else
   AB_OTA_PARTITIONS ?= boot system
   ifneq ($(BOARD_USES_RECOVERY_AS_BOOT), true)
@@ -121,7 +145,15 @@ ifneq ($(AB_OTA_UPDATER),true)
 endif
 
 TARGET_RECOVERY_FSTAB := device/qcom/gen4_gvm/fstab.gen4.qti
+#Enable Metadata compilation and adding metadata related attributes
 BOARD_USES_METADATA_PARTITION := true
+ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),34))
+    BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := f2fs
+    BOARD_METADATAIMAGE_PARTITION_SIZE := 67108864
+else
+    BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := ext4
+    BOARD_METADATAIMAGE_PARTITION_SIZE := 16777216
+endif
 TARGET_HW_DISK_ENCRYPTION := false
 TARGET_HW_DISK_ENCRYPTION_PERF := false
 
@@ -135,13 +167,13 @@ endif
 
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
-BOARD_BOOTIMAGE_PARTITION_SIZE := 0x08000000
-#BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 0x04000000
-#BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 0x00800000
+BOARD_BOOTIMAGE_PARTITION_SIZE := 0x04000000
+BOARD_KERNEL-GKI_BOOTIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 0x04000000
+BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 0x00800000
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 10737418240
 BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
-BOARD_METADATAIMAGE_PARTITION_SIZE := 16777216
-BOARD_PREBUILT_DTBOIMAGE := out/target/product/gen5_gvm/prebuilt_dtbo.img
+BOARD_PREBUILT_DTBOIMAGE := out/target/product/gen4_gvm/prebuilt_dtbo.img
 BOARD_DTBOIMG_PARTITION_SIZE := 0x0800000
 BOARD_PERSISTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
@@ -150,13 +182,13 @@ BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 #----------------------------------------------------------------------
 # Compile Linux Kernel
 #----------------------------------------------------------------------
-#ifeq ($(KERNEL_DEFCONFIG),)
-#    ifeq ($(TARGET_BUILD_VARIANT),user)
-#        KERNEL_DEFCONFIG := autogvm-qgki_defconfig
-#    else
-#        KERNEL_DEFCONFIG := autogvm-qgki-debug_defconfig
-#    endif
-#endif
+ifeq ($(KERNEL_DEFCONFIG),)
+    ifeq ($(TARGET_BUILD_VARIANT),user)
+        KERNEL_DEFCONFIG := autoghgvm-qgki_defconfig
+    else
+        KERNEL_DEFCONFIG := autoghgvm-qgki-debug_defconfig
+    endif
+endif
 
 BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
 BOARD_VENDOR_KERNEL_MODULES += $(shell ls $(KERNEL_MODULES_OUT)/*.ko)
