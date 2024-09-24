@@ -123,9 +123,6 @@ TARGET_GVMGH_SPECIFIC := false
 # RRO configuration
 TARGET_USES_RRO := true
 
-#Enable Userspace Restart
-$(call inherit-product, $(SRC_TARGET_DIR)/product/userspace_reboot.mk)
-
 TARGET_HAS_VIRTIO_FASTRPC := false
 
 TARGET_HAS_HYBRID_FASTRPC := false
