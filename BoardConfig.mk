@@ -121,11 +121,11 @@ AB_OTA_UPDATER := true
 ifeq ($(ENABLE_AB), true)
  # Full A/B partition update set
     ifeq ($(TARGET_SINGLE_TREE), true)
-      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm system system_ext product boot init_boot vendor_boot
+      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm system system_ext product boot init_boot vendor_boot dtbo
     else ifeq ($(TARGET_BOARD_DERIVATIVE_SUFFIX), _microdroid)
       AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm system system_ext product boot init_boot vendor_boot
     else
-      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm boot init_boot vendor_boot
+      AB_OTA_PARTITIONS ?= vendor vbmeta vendor_dlkm system_dlkm boot init_boot vendor_boot dtbo
     endif
 else
   AB_OTA_PARTITIONS ?= boot system
@@ -147,13 +147,8 @@ endif
 TARGET_RECOVERY_FSTAB := device/qcom/gen4_gvm/fstab.gen4.qti
 #Enable Metadata compilation and adding metadata related attributes
 BOARD_USES_METADATA_PARTITION := true
-ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),34))
-    BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := f2fs
-    BOARD_METADATAIMAGE_PARTITION_SIZE := 67108864
-else
-    BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := ext4
-    BOARD_METADATAIMAGE_PARTITION_SIZE := 16777216
-endif
+BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := f2fs
+BOARD_METADATAIMAGE_PARTITION_SIZE := 67108864
 TARGET_HW_DISK_ENCRYPTION := false
 TARGET_HW_DISK_ENCRYPTION_PERF := false
 

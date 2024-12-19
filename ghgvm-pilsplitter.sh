@@ -24,6 +24,8 @@ IMG_PATH="$PWD/../gen5-kernel"
 cd $IMG_PATH
 OUTPATH="$PWD/../../../out/target/product/gen5_gvm_gy"
 #echo "$OUTPATH"
+QCPATH="$PWD/../../../vendor/qcom/proprietary"
+#echo "$QCPATH"
 SECURITY_PROFILE_PATH="$QCPATH/securemsm/security_profiles"
 cd $OUTPATH
 # Create scratch folder to copy the images for creating split PIL images
@@ -57,12 +59,12 @@ python3 $PIL_PATH/image_header.py autogvm-bootloader.elf FVMAIN_COMPACT.Fv,0x0 \
 
 $QCPATH/sectools/Linux/sectools secure-image autogvm-boot.elf \
 	--image-id GVM1 \
-	--security-profile $SECURITY_PROFILE_PATH/lemans_tz_security_profile.xml \
+	--security-profile $SECURITY_PROFILE_PATH/nord_security_profile.xml \
 	--sign --signing-mode TEST \
 	--outfile autogvm_signed-boot.elf
 $QCPATH/sectools/Linux/sectools secure-image autogvm-bootloader.elf \
 	--image-id GVM1 \
-	--security-profile $SECURITY_PROFILE_PATH/lemans_tz_security_profile.xml \
+	--security-profile $SECURITY_PROFILE_PATH/nord_security_profile.xml \
 	--sign --signing-mode TEST \
 	--outfile autogvm_signed-bootloader.elf
 
