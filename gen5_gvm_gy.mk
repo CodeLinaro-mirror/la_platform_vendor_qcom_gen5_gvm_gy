@@ -784,6 +784,10 @@ ifeq ($(TARGET_SINGLE_TREE), true)
 
   PRODUCT_PACKAGES += vendor.qti.qesdsys
 endif
+
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.boot.audio=awe
+
 ###################################################################################
 # This is the End of target.mk file.
 # Now, Pickup other split product.mk files:
