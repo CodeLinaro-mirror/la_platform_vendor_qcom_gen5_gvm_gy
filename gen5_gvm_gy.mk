@@ -380,6 +380,9 @@ PRODUCT_PACKAGES += hsi2s_test
 
 PRODUCT_PACKAGES += fs_config_files
 
+# HAB test binary
+PRODUCT_PACKAGES += uhabtest
+
 #A/B related packages
 PRODUCT_PACKAGES += update_engine \
     update_engine_client \
