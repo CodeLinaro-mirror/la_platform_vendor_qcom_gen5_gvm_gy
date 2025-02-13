@@ -125,7 +125,9 @@ TARGET_USES_RRO := true
 
 TARGET_HAS_VIRTIO_FASTRPC := false
 
-TARGET_HAS_HYBRID_FASTRPC := false
+TARGET_HAS_HYBRID_FASTRPC := true
+
+TARGET_ENABLE_FASTRPC_TEST := true
 
 # Dynamic-partition enabled by default
 BOARD_DYNAMIC_PARTITION_ENABLE := true
@@ -313,6 +315,13 @@ KERNEL_SD_LLVM_SUPPORT := false
 PRODUCT_CHARACTERISTICS := nosdcard
 
 BOARD_FRP_PARTITION_NAME := frp
+
+ifeq ($(TARGET_ENABLE_FASTRPC_TEST), true)
+ # Add Fastrpc test apps
+ PRODUCT_PACKAGES_DEBUG += calculator
+ PRODUCT_PACKAGES_DEBUG += libcalculator
+ PRODUCT_PACKAGES_DEBUG += libcalculator_skel
+endif
 
 #Android EGL implementation
 PRODUCT_PACKAGES += libGLES_android
