@@ -17,6 +17,13 @@ TARGET_DISABLE_LIBVIRTDIAG := true
 #flag to differentiate b/w HQX and HGY builds
 TARGET_USES_GY := true
 
+# Enable Smcinvoke based System Listeners
+TARGET_ENABLE_SMCI_SYSLISTENER := true
+
+#Enable qseecom compat and disable qseecom for HGY
+TARGET_ENABLE_QSEECOMCOMPAT := true
+TARGET_ENABLE_QSEECOM := false
+
 AUDIO_USE_STUB_HAL := false
 # Skip VINTF checks for kernel configs since we do not have kernel source
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
