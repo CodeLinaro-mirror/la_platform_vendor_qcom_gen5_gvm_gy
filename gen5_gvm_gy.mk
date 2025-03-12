@@ -232,6 +232,8 @@ PRODUCT_DEVICE := gen5_gvm_gy
 PRODUCT_BRAND := qti
 PRODUCT_MODEL := gen5_gvm_gy for arm64
 
+PRODUCT_SOONG_NAMESPACES += hardware/qcom/wlan/qcwcn
+
 ###########
 #QMAA flags starts
 ###########
