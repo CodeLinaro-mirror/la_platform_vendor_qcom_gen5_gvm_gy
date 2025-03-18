@@ -46,6 +46,10 @@ endif
 BOARD_INIT_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 
+ifeq ($(filter $(PLATFORM_VERSION), 16 Baklava),$(PLATFORM_VERSION))
+BUILD_BROKEN_INCORRECT_PARTITION_IMAGES := true
+endif
+
 ### Dynamic partition Handling
 ifneq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
   ifeq ($(ENABLE_VENDOR_IMAGE), true)
@@ -291,9 +295,11 @@ ifeq ($(strip $(BOARD_HAS_QCOM_WLAN)),true)
 include device/qcom/wlan/msmnile_au/BoardConfigWlan.mk
 endif
 
+ifeq ($(filter $(PLATFORM_VERSION), UpsideDownCake U 14),$(PLATFORM_VERSION))
 #Flag to enable System SDK Requirements.
 #All vendor APK will be compiled against system_current API set.
 BOARD_SYSTEMSDK_VERSIONS:= $(PRODUCT_SHIPPING_API_LEVEL)
+endif
 
 #Enable VNDK Compliance
 BOARD_VNDK_VERSION:=current
@@ -317,6 +323,12 @@ BUILD_BROKEN_USES_BUILD_HOST_EXECUTABLE := true
 BUILD_BROKEN_USES_BUILD_COPY_HEADERS := true
 BUILD_BROKEN_USES_BUILD_HOST_STATIC_LIBRARY := true
 BUILD_BROKEN_CLANG_PROPERTY := true
+ifeq ($(filter $(PLATFORM_VERSION), UpsideDownCake U 14),$(PLATFORM_VERSION))
 BUILD_BROKEN_USES_SOONG_PYTHON2_MODULES := true
+endif
 #Enable Camera2 APIs on automotive builds
 ENABLE_CAMERA_SERVICE := true
+ifeq ($(filter $(PLATFORM_VERSION), 16 Baklava),$(PLATFORM_VERSION))
+$(call add_soong_config_namespace,qti)
+$(call soong_config_set,qti,qti_android_version_above_16,true)
+endif

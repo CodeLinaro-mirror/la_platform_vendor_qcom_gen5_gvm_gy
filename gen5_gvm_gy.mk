@@ -17,6 +17,16 @@ TARGET_DISABLE_LIBVIRTDIAG := true
 #flag to differentiate b/w HQX and HGY builds
 TARGET_USES_GY := true
 
+# Enable Smcinvoke based System Listeners
+TARGET_ENABLE_SMCI_SYSLISTENER := true
+
+# Disable GPFILE Listeners
+TARGET_ENABLE_GPFILE_LISTENER := false
+
+#Enable qseecom compat and disable qseecom for HGY
+TARGET_ENABLE_QSEECOMCOMPAT := true
+TARGET_ENABLE_QSEECOM := false
+
 AUDIO_USE_STUB_HAL := false
 # Skip VINTF checks for kernel configs since we do not have kernel source
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
@@ -58,8 +68,16 @@ PRODUCT_VENDOR_PROPERTIES += \
 # Enable support for APEX updates
 $(call inherit-product, $(SRC_TARGET_DIR)/product/updatable_apex.mk)
 
+ifeq ($(filter $(PLATFORM_VERSION), 16 Baklava),$(PLATFORM_VERSION))
+SHIPPING_API_LEVEL := 35
+PRODUCT_SHIPPING_API_LEVEL := $(SHIPPING_API_LEVEL)
+BOARD_SHIPPING_API_LEVEL := 35
+endif
+
+ifeq ($(filter $(PLATFORM_VERSION), UpsideDownCake U 14),$(PLATFORM_VERSION))
 SHIPPING_API_LEVEL := 34
 PRODUCT_SHIPPING_API_LEVEL := $(SHIPPING_API_LEVEL)
+endif
 
 ALLOW_MISSING_DEPENDENCIES := true
 ENABLE_AB ?= true
@@ -125,7 +143,9 @@ TARGET_USES_RRO := true
 
 TARGET_HAS_VIRTIO_FASTRPC := false
 
-TARGET_HAS_HYBRID_FASTRPC := false
+TARGET_HAS_HYBRID_FASTRPC := true
+
+TARGET_ENABLE_FASTRPC_TEST := true
 
 # Dynamic-partition enabled by default
 BOARD_DYNAMIC_PARTITION_ENABLE := true
@@ -220,6 +240,8 @@ PRODUCT_DEVICE := gen5_gvm_gy
 PRODUCT_BRAND := qti
 PRODUCT_MODEL := gen5_gvm_gy for arm64
 
+PRODUCT_SOONG_NAMESPACES += hardware/qcom/wlan/qcwcn
+
 ###########
 #QMAA flags starts
 ###########
@@ -240,7 +262,11 @@ TARGET_USES_QMAA_RECOMMENDED_BOOT_CONFIG := true
 
 TARGET_USES_QMAA_OVERRIDE_ANDROID_CORE := true
 TARGET_USES_QMAA_OVERRIDE_ANDROID_RECOVERY := true
+ifeq ($(filter $(PLATFORM_VERSION), 16 Baklava),$(PLATFORM_VERSION))
+TARGET_USES_QMAA_OVERRIDE_AUDIO   := false
+else
 TARGET_USES_QMAA_OVERRIDE_AUDIO   := true
+endif
 TARGET_USES_QMAA_OVERRIDE_BIOMETRICS := false
 TARGET_USES_QMAA_OVERRIDE_BLUETOOTH   := true
 TARGET_USES_QMAA_OVERRIDE_CAMERA  := false
@@ -313,6 +339,13 @@ KERNEL_SD_LLVM_SUPPORT := false
 PRODUCT_CHARACTERISTICS := nosdcard
 
 BOARD_FRP_PARTITION_NAME := frp
+
+ifeq ($(TARGET_ENABLE_FASTRPC_TEST), true)
+ # Add Fastrpc test apps
+ PRODUCT_PACKAGES_DEBUG += calculator
+ PRODUCT_PACKAGES_DEBUG += libcalculator
+ PRODUCT_PACKAGES_DEBUG += libcalculator_skel
+endif
 
 #Android EGL implementation
 PRODUCT_PACKAGES += libGLES_android
