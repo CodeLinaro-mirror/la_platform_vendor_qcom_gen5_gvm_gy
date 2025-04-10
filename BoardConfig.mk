@@ -46,10 +46,6 @@ endif
 BOARD_INIT_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 
-ifeq ($(filter $(PLATFORM_VERSION), 16 Baklava),$(PLATFORM_VERSION))
-BUILD_BROKEN_INCORRECT_PARTITION_IMAGES := true
-endif
-
 ### Dynamic partition Handling
 ifneq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
   ifeq ($(ENABLE_VENDOR_IMAGE), true)
