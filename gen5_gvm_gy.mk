@@ -147,6 +147,8 @@ TARGET_HAS_HYBRID_FASTRPC := true
 
 TARGET_ENABLE_FASTRPC_TEST := true
 
+INSTALL_FASTADS_TEST_APPS := true
+
 # Dynamic-partition enabled by default
 BOARD_DYNAMIC_PARTITION_ENABLE := true
 ifeq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
