@@ -2,7 +2,7 @@
 #
 # Product-specific compile-time definitions.
 #
-TARGET_KERNEL_DLKM_DISABLE := false
+TARGET_KERNEL_DLKM_DISABLE := true
 TARGET_SEPOLICY_DIR := gen4_gvm
 
 TARGET_ARCH := arm64
@@ -179,9 +179,9 @@ BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 #----------------------------------------------------------------------
 ifeq ($(KERNEL_DEFCONFIG),)
     ifeq ($(TARGET_BUILD_VARIANT),user)
-        KERNEL_DEFCONFIG := autoghgvm-qgki_defconfig
+        KERNEL_DEFCONFIG := autogvm-qgki_defconfig
     else
-        KERNEL_DEFCONFIG := autoghgvm-qgki-debug_defconfig
+        KERNEL_DEFCONFIG := autogvm-qgki-debug_defconfig
     endif
 endif
 
@@ -213,14 +213,6 @@ TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_HEADER_ARCH := arm64
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := $(shell pwd)/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-androidkernel-
 
-KERN_CONF_PATH := kernel_platform/msm-kernel/arch/arm64/configs/vendor/
-KERN_CONF_FILE := $(shell ls $(KERN_CONF_PATH) | grep sa8..._defconfig)
-KERNEL_UNCOMPRESSED_DEFCONFIG := $(shell grep "CONFIG_BUILD_ARM64_UNCOMPRESSED_KERNEL=y" $(KERN_CONF_PATH)$(KERN_CONF_FILE))
-ifeq ($(KERNEL_UNCOMPRESSED_DEFCONFIG),)
-	TARGET_USES_UNCOMPRESSED_KERNEL := false
-else
-	TARGET_USES_UNCOMPRESSED_KERNEL := true
-endif
 
 MAX_EGL_CACHE_KEY_SIZE := 12*1024
 MAX_EGL_CACHE_SIZE := 2048*1024
