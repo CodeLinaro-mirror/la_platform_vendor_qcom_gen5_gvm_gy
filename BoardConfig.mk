@@ -2,6 +2,13 @@
 #
 # Product-specific compile-time definitions.
 #
+
+#We are resetting BOARD_VENDOR_KERNEL_MODULES due to BoardConfig.mk invoked twice
+#   1. From vendor/qcom/proprietary/common/config/device-vendor.mk
+#   2. From build/make/core/board_config.mk
+#which impacts duplicates found in vendor_dlkm partition while building image
+BOARD_VENDOR_KERNEL_MODULES :=
+
 TARGET_KERNEL_DLKM_DISABLE := false
 TARGET_SEPOLICY_DIR := gen4_gvm
 
@@ -45,10 +52,6 @@ endif
 # Specify init boot header version
 BOARD_INIT_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
-
-ifeq ($(filter $(PLATFORM_VERSION), 16 Baklava),$(PLATFORM_VERSION))
-BUILD_BROKEN_INCORRECT_PARTITION_IMAGES := true
-endif
 
 ### Dynamic partition Handling
 ifneq ($(strip $(BOARD_DYNAMIC_PARTITION_ENABLE)),true)
@@ -148,7 +151,7 @@ ifneq ($(AB_OTA_UPDATER),true)
   TARGET_RECOVERY_UPDATER_LIBS += librecovery_updater_msm
 endif
 
-TARGET_RECOVERY_FSTAB := device/qcom/gen4_gvm/fstab.gen4.qti
+TARGET_RECOVERY_FSTAB := device/qcom/gen5_gvm_gy/fstab.gen5.qti
 #Enable Metadata compilation and adding metadata related attributes
 BOARD_USES_METADATA_PARTITION := true
 BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := f2fs
@@ -170,7 +173,8 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 0x04000000
 BOARD_KERNEL-GKI_BOOTIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 0x04000000
 BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 0x00800000
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 10737418240
+# Userdata partition size is set to 84GB
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 90194313216
 BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
 BOARD_PREBUILT_DTBOIMAGE := out/target/product/gen4_gvm/prebuilt_dtbo.img
 BOARD_DTBOIMG_PARTITION_SIZE := 0x0800000
@@ -190,7 +194,6 @@ ifeq ($(KERNEL_DEFCONFIG),)
 endif
 
 BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
-BOARD_VENDOR_KERNEL_MODULES += $(shell ls $(KERNEL_MODULES_OUT)/*.ko)
 TARGET_USES_ION := true
 TARGET_USES_NEW_ION_API :=true
 TARGET_USES_QCOM_BSP := false
