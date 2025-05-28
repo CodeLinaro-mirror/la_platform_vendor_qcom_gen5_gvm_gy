@@ -59,6 +59,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
             <instance>default</instance>
         </interface>
     </hal>
+    <!--
     <hal format="aidl">
         <name>android.hardware.gatekeeper</name>
         <version>1</version>
@@ -66,7 +67,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
             <name>IGatekeeper</name>
             <instance>default</instance>
         </interface>
-    </hal>
+    </hal> -->
     <!-- bluetooth -->
     <hal format="hidl">
         <name>android.hardware.bluetooth</name>
