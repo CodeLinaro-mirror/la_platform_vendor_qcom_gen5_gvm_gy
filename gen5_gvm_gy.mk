@@ -665,6 +665,8 @@ PRODUCT_VENDOR_PROPERTIES += persist.fuse_sdcard=true
 PRODUCT_VENDOR_PROPERTIES += ro.bluetooth.emb_wp_mode=false \
                             ro.bluetooth.wipower=false
 
+BOARD_HAVE_QCOM_BLE_AUDIO := true
+
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.service.bt.a2dp.sink=true \
                             persist.vendor.btstack.enable.splita2dp=false \
                             persist.vendor.service.bdroid.sibs=false \
