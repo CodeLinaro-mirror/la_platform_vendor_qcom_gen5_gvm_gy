@@ -27,8 +27,8 @@
 #
 #
 
-# Changes from Qualcomm Innovation Center are provided under the following license:
-# Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+# Changes from Qualcomm Innovation Center, Inc are provided under the following license:
+# Copyright (c) 2023-2025 Qualcomm Innovation Center, Inc. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 import /vendor/etc/init/hw/init.qti.kernel.rc
@@ -203,13 +203,17 @@ service audiod /vendor/bin/audiod
     capabilities BLOCK_SUSPEND
 
 service vendor.mdm_helper /vendor/bin/mdm_helper
+    user system
     class core
     group system wakelock
     disabled
 
 service vendor.mdm_launcher /vendor/bin/sh /vendor/bin/init.mdm.sh
+    user system
+    group system
     class main
     oneshot
+    disabled
 
 on property:vold.decrypt=trigger_restart_framework
     start cnss_diag
