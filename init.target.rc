@@ -27,17 +27,18 @@
 #
 #
 
-# Changes from Qualcomm Innovation Center are provided under the following license:
-# Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+# Changes from Qualcomm Innovation Center, Inc are provided under the following license:
+# Copyright (c) 2023-2025 Qualcomm Innovation Center, Inc. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 import /vendor/etc/init/hw/init.qti.kernel.rc
 
 on early-init
-#    chown system system /sys/kernel/boot_kpi/kpi_values
+    chown system system /sys/kernel/boot_kpi/kpi_values
     write /proc/sys/kernel/sched_boost 1
     symlink /data/tombstones /tombstones
-    write /dev/kmsg "boot_kpi: M - INITRC Userspace Start"
+    #write /dev/kmsg "boot_kpi: M - INITRC Userspace Start"
+    write /sys/kernel/boot_kpi/kpi_values "M - INITRC Userspace Start"
 
 # Elite
 on early-init && property:ro.boot.audio=""
@@ -148,16 +149,20 @@ on property:vendor.usb.controller=*
     setprop sys.usb.controller ${vendor.usb.controller}
 
 on property:init.svc.zygote=running
-     write /dev/kmsg "boot_kpi:M - USER Zygote Start"
+    #write /dev/kmsg "boot_kpi:M - USER Zygote Start"
+    write /sys/kernel/boot_kpi/kpi_values "M - USER Zygote Start"
 
 on property:service.bootanim.exit=0
-    write /dev/kmsg "boot_kpi: K - USER Boot Animation Start"
+    #write /dev/kmsg "boot_kpi: K - USER Boot Animation Start"
+    write /sys/kernel/boot_kpi/kpi_values "M - USER Boot Animation Start"
 
 on property:sys.boot_completed=1
-    write /dev/kmsg "boot_kpi: K - USER Android Boot Complete"
+    #write /dev/kmsg "boot_kpi: K - USER Android Boot Complete"
+    write /sys/kernel/boot_kpi/kpi_values "M - USER Android Boot Complete"
 
 on property:init.svc.surfaceflinger=running
-    write /dev/kmsg "boot_kpi: M - USER SurfaceFlinger Start"
+    #write /dev/kmsg "boot_kpi: M - USER SurfaceFlinger Start"
+    write /sys/kernel/boot_kpi/kpi_values "M - USER SurfaceFlinger Start"
 
 
 #pd-mapper
@@ -198,13 +203,17 @@ service audiod /vendor/bin/audiod
     capabilities BLOCK_SUSPEND
 
 service vendor.mdm_helper /vendor/bin/mdm_helper
+    user system
     class core
     group system wakelock
     disabled
 
 service vendor.mdm_launcher /vendor/bin/sh /vendor/bin/init.mdm.sh
+    user system
+    group system
     class main
     oneshot
+    disabled
 
 on property:vold.decrypt=trigger_restart_framework
     start cnss_diag
