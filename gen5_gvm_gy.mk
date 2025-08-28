@@ -14,6 +14,8 @@ TARGET_DISABLE_DISPLAY_DLKM := false
 TARGET_DISABLE_AIS_DLKM := true
 TARGET_DISABLE_LIBVIRTDIAG := true
 
+TARGET_SUPPORT_DUAL_WLAN:= true
+
 #flag to differentiate b/w HQX and HGY builds
 TARGET_USES_GY := true
 
