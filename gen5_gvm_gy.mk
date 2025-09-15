@@ -14,6 +14,8 @@ TARGET_DISABLE_DISPLAY_DLKM := false
 TARGET_DISABLE_AIS_DLKM := true
 TARGET_DISABLE_LIBVIRTDIAG := true
 
+TARGET_SUPPORT_DUAL_WLAN:= true
+
 #flag to differentiate b/w HQX and HGY builds
 TARGET_USES_GY := true
 
@@ -73,35 +75,28 @@ PRODUCT_SHIPPING_API_LEVEL := $(SHIPPING_API_LEVEL)
 BOARD_SHIPPING_API_LEVEL := 202504
 
 ALLOW_MISSING_DEPENDENCIES := true
+
+# Default Android A/B configuration
 ENABLE_AB ?= true
-# Disable virtual-ab by default
-ifeq ($(ENABLE_AB), true)
-  ENABLE_VIRTUAL_AB ?= true
-endif
-ifeq ($(ENABLE_VIRTUAL_AB), true)
-  ifeq ($(TARGET_SINGLE_TREE), true)
-    $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
-  endif
-  ifeq (true,$(call math_gt_or_eq,$(SHIPPING_API_LEVEL),34))
-    # For OTA updates with shipping api level 34 and above.
-    $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
-    $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
-    PRODUCT_VENDOR_PROPERTIES += ro.virtual_ab.compression.threads=true
-  else
-    # For OTA updates with shipping api level 33 and below.
-    $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
-    $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/android_t_baseline.mk)
-  endif
-  PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
-endif
+
+# Enable virtual A/B
+ENABLE_VIRTUAL_AB := true
+
+# Enable virtual A/B compression
+$(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/vabc_features.mk)
+PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4
+PRODUCT_VENDOR_PROPERTIES += ro.virtual_ab.compression.threads=true
+
+
 # Enable AVB 2.0
 BOARD_AVB_ENABLE := true
 BOARD_USES_QCNE := false
 TARGET_BOARD_AUTO := true
 TARGET_USES_AOSP := true
-#TODO(amutyala) to revert this once QSSI 15 component created
-ifeq (,$(filter VanillaIceCream V 35, $(PLATFORM_VNDK_VERSION)))
-  TARGET_USES_GAS := false
+# For single tree based build TARGET_USES_GAS needs to be set to true in the device makefile
+ifeq ($(TARGET_SINGLE_TREE), true)
+  TARGET_USES_GAS := true
 endif
 TARGET_USES_QCOM_BSP := false
 TARGET_NO_TELEPHONY := true
@@ -280,7 +275,7 @@ TARGET_USES_QMAA_OVERRIDE_GP := true
 TARGET_USES_QMAA_OVERRIDE_GPT := false
 TARGET_USES_QMAA_OVERRIDE_KERNEL_TESTS_INTERNAL := false
 TARGET_USES_QMAA_OVERRIDE_KMGK := true
-TARGET_USES_QMAA_OVERRIDE_MSMIRQBALANCE := false
+TARGET_USES_QMAA_OVERRIDE_MSMIRQBALANCE := true
 TARGET_USES_QMAA_OVERRIDE_OPENVX  := false
 TARGET_USES_QMAA_OVERRIDE_PERF := false
 TARGET_USES_QMAA_OVERRIDE_REMOTE_EFS := false
@@ -671,6 +666,8 @@ PRODUCT_VENDOR_PROPERTIES += persist.fuse_sdcard=true
 #system prop for wipower support
 PRODUCT_VENDOR_PROPERTIES += ro.bluetooth.emb_wp_mode=false \
                             ro.bluetooth.wipower=false
+
+BOARD_HAVE_QCOM_BLE_AUDIO := true
 
 PRODUCT_VENDOR_PROPERTIES += persist.vendor.service.bt.a2dp.sink=true \
                             persist.vendor.btstack.enable.splita2dp=false \
