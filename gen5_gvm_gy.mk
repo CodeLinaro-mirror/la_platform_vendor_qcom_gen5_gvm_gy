@@ -96,7 +96,7 @@ TARGET_BOARD_AUTO := true
 TARGET_USES_AOSP := true
 # For single tree based build TARGET_USES_GAS needs to be set to true in the device makefile
 ifeq ($(TARGET_SINGLE_TREE), true)
-  TARGET_USES_GAS := true
+  TARGET_USES_GAS := false
 endif
 TARGET_USES_QCOM_BSP := false
 TARGET_NO_TELEPHONY := true
